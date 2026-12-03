@@ -8,6 +8,8 @@ An independent, ad-free Android photo gallery and video player inspired by iPadO
 
 ## Highlights
 
+- **100% ad-free — no advertisements.**
+
 ### Photo library
 
 - iPadOS-inspired interface with a Liquid Glass banner, original multicolored flower icon, and light and dark themes.
@@ -60,7 +62,7 @@ An independent, ad-free Android photo gallery and video player inspired by iPadO
 | Item | Details |
 | --- | --- |
 | Minimum Android version | Android 11 (API 30) |
-| Android versions | Android 11, 12, 12L, 13, 14 and newer compatible versions |
+| Android versions | Android 11, 12, 12L, 13, 14, 15, 16 and 17 (API 30–37) |
 | Target / Compile SDK | 34 / 35 |
 | Priority devices | All generations of Lenovo Legion Y700 tablets and Android tablets under 10 inches |
 | Display orientation | Portrait and landscape |
@@ -69,7 +71,7 @@ An independent, ad-free Android photo gallery and video player inspired by iPadO
 | Package name | `com.galleryxios.photos` |
 | Source version | 1.0.5 (versionCode 44) |
 
-The Lenovo Legion Y700 Gen 4 is the primary tested device. Other Y700 generations and compact tablets are priority design targets, not individually verified devices. For high-refresh-rate displays, select the desired refresh rate in system settings. Smooth sidebar animations have been confirmed at 165 Hz on the Y700 Gen 4.
+For high-refresh-rate displays, select the desired refresh rate in system settings.
 
 ## Installation
 
@@ -77,88 +79,22 @@ The Lenovo Legion Y700 Gen 4 is the primary tested device. Other Y700 generation
 2. Allow installation from the source application if Android prompts you.
 3. Install and open GalleryV (Ảnh in Vietnamese), then allow access to photos and videos.
 
-### Install with ADB (Windows)
+## Advanced ADB permissions (optional)
 
-Download [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools), extract it, enable Developer options and USB debugging, connect the device and approve the RSA authorization prompt. Open Command Prompt in the platform-tools directory:
-
-```cmd
-adb devices
-adb shell getprop ro.build.version.sdk
-adb install -r "C:\path\to\GalleryV.apk"
-```
-
-Replace the example path with the actual APK path. For wireless debugging, use the pairing and connection addresses displayed on the device:
+To reduce Android system confirmation popups when deleting photos or videos, moving media to Recently Deleted, or restoring media from the trash, connect your device with USB or wireless debugging enabled. Open Command Prompt in the [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) directory and run:
 
 ```cmd
-adb pair IP:PAIR_PORT
-adb connect IP:ADB_PORT
-adb devices
+adb shell appops set com.galleryxios.photos WRITE_MEDIA_IMAGES allow
+adb shell appops set com.galleryxios.photos WRITE_MEDIA_VIDEO allow
 ```
 
-## Grant permissions using ADB (optional)
-
-Run the commands appropriate for your Android version after installing GalleryV, on a device you own or are authorized to manage. Root is not required.
-
-### Android 11–12L (API 30–32)
-
-```cmd
-adb shell pm grant com.galleryxios.photos android.permission.READ_EXTERNAL_STORAGE
-```
-
-### Android 13 and newer (API 33+)
-
-```cmd
-adb shell pm grant com.galleryxios.photos android.permission.READ_MEDIA_IMAGES
-adb shell pm grant com.galleryxios.photos android.permission.READ_MEDIA_VIDEO
-```
-
-On Android 14 and newer, select full photo and video access in Settings → Apps → GalleryV → Permissions if necessary.
-
-### Allow in-app APK updates
-
-Enable **Allow from this source** when prompted by Android. Alternatively, on compatible ROMs:
-
-```cmd
-adb shell appops set com.galleryxios.photos REQUEST_INSTALL_PACKAGES allow
-```
-
-Android may still require installation confirmation.
-
-### Delete, restore and Google Drive confirmation dialogs
-
-Confirm MediaStore deletion, trash and restore requests on screen. GalleryV does not declare `MANAGE_MEDIA` or `MANAGE_EXTERNAL_STORAGE`; granting these is not a supported way to remove those dialogs. Google sign-in and Drive OAuth consent must also be completed interactively.
-
-Internet, network state, audio adjustment and wallpaper permissions are declared as normal permissions. Video brightness is adjusted at window level; `WRITE_SETTINGS` is not required.
-
-### Verify permissions and restart GalleryV
-
-```cmd
-adb shell dumpsys package com.galleryxios.photos
-adb shell am force-stop com.galleryxios.photos
-adb shell monkey -p com.galleryxios.photos -c android.intent.category.LAUNCHER 1
-```
+These optional AppOps overrides are ROM-dependent and may not suppress MediaStore confirmation dialogs on every Android version. If Android still displays a confirmation, approve it on screen. GalleryV V1.0.5 does not declare `MANAGE_MEDIA`; silent deletion and trash operations are not guaranteed. No root is required.
 
 ## Software updates
 
 Open GalleryV → Settings → Software Update → Check for Updates. The app checks GitHub Releases for a newer versionCode and validates the update package before launching the Android installer. Releases must contain `GalleryV.apk` and `update.json`.
 
 Install updates with the same package name and signing certificate to preserve application data. Do not uninstall the existing app just to update it.
-
-## Build from source
-
-Built with Kotlin, Jetpack Compose, Media3, Coil, ML Kit, WorkManager, NanoHTTPD, ZXing and Google Play services Auth.
-
-Requirements: JDK 17, Gradle 8.9, Android SDK 35 and Build Tools 35.0.0.
-
-Extract `GalleryV_V1.0.5_Source.zip` and open the project in Android Studio, or run:
-
-```sh
-gradle :app:assembleDebug
-```
-
-Output: `app/build/outputs/apk/debug/app-debug.apk`.
-
-The official workflow uses a private signing key and verifies the release signature. Independent builds require their own signing configuration. Never publish signing keys or passwords. The project owner can run GitHub Actions with `publish_update=false` for testing or `true` to publish a tested release.
 
 ## About
 
