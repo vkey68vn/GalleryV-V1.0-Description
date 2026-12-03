@@ -1,9 +1,9 @@
-name: Build GalleryV V1.0 RC2
+name: Build GalleryV V1.0 Final
 on:
   workflow_dispatch:
     inputs:
       publish_update:
-        description: Publish RC2 to latest (only after device tests)
+        description: Publish Final to latest (only after device tests)
         type: boolean
         default: false
 permissions:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q GalleryV_V1.0_RC2_Source.zip -d source
+      - run: unzip -q GalleryV_V1.0_Final_Source.zip -d source
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -61,7 +61,7 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: GalleryV-V1.0-RC2-APK
+          name: GalleryV-V1.0-Final-APK
           path: source/app/build/outputs/apk/debug/app-debug.apk
       - name: Publish release
         if: ${{ inputs.publish_update }}
@@ -69,6 +69,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="galleryv-$(python -c 'import json;print(json.load(open("update.json"))["versionCode"])')"
-          gh release create "$TAG" GalleryV.apk update.json --title "$TAG" --notes 'Signed GalleryV V1.0 RC2' --target "$GITHUB_SHA" --latest
+          gh release create "$TAG" GalleryV.apk update.json --title "$TAG" --notes 'Signed GalleryV V1.0 Final' --target "$GITHUB_SHA" --latest
       - if: always()
         run: rm -f "$RUNNER_TEMP/GalleryV.jks"
