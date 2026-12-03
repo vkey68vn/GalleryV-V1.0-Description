@@ -17,7 +17,7 @@ jobs:
       - name: Extract source
         run: |
           mkdir -p source
-          unzip -o GalleryV_V1.8_dev11_Source.zip -d source
+          unzip -o GalleryV_V1.8_dev11_fix1_Source.zip -d source
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
