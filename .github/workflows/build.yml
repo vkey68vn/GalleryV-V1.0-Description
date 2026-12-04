@@ -1,9 +1,9 @@
-name: Build GalleryV V1.0.9
+name: Build GalleryV V1.0.10
 on:
   workflow_dispatch:
     inputs:
       publish_update:
-        description: Publish V1.0.9 to latest (only after device tests)
+        description: Publish V1.0.10 to latest (only after device tests)
         type: boolean
         default: false
 permissions:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q GalleryV_V1.0.9_Source.zip -d source
+      - run: unzip -q GalleryV_V1.0.10_Source.zip -d source
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -52,23 +52,26 @@ jobs:
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" > "signature-$edition.txt"
             test "$(awk '/Signer #1 certificate SHA-1 digest:/{print $NF}' "signature-$edition.txt")" = 776c296bf2c0182e1d02d3be15c24c0616f04d9a
             test -s "source/app/build/outputs/mapping/${edition}Release/mapping.txt"
+            "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" > "badging-$edition.txt"
+            grep -Fx "application-label:'GalleryV'" "badging-$edition.txt"
+            grep -Fx "application-label-vi:'Ảnh'" "badging-$edition.txt"
             if [ "$edition" = tablet ]; then name=Tablet; else name=Phone; fi
             cp "$APK" "GalleryV-$name.apk"
           done
           python - <<'PY'
-          import hashlib,json,shutil
+          import hashlib,json
           for edition in ('tablet','phone'):
               apk='GalleryV-'+edition.title()+'.apk'
-              json.dump(dict(versionCode=48,versionName='1.0.9',sha256=hashlib.sha256(open(apk,'rb').read()).hexdigest()),open('update-'+edition+'.json','w'))
-          shutil.copyfile('GalleryV-Tablet.apk','GalleryV.apk')
-          shutil.copyfile('update-tablet.json','update.json')
+              json.dump(dict(versionCode=49,versionName='1.0.10',sha256=hashlib.sha256(open(apk,'rb').read()).hexdigest()),open('update-'+edition+'.json','w'))
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: GalleryV-V1.0.9-Dual-APK
+          name: GalleryV-V1.0.10-Dual-APK
           path: |
-            GalleryV*.apk
-            update*.json
+            GalleryV-Tablet.apk
+            GalleryV-Phone.apk
+            update-tablet.json
+            update-phone.json
             signature-*.txt
             source/app/build/outputs/mapping/*Release/mapping.txt
       - name: Publish release
@@ -76,6 +79,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create galleryv-48 GalleryV*.apk update*.json --title 'GalleryV V1.0.9' --notes 'Signed dual edition' --target "$GITHUB_SHA" --latest
+          assets=(GalleryV-Tablet.apk GalleryV-Phone.apk update-tablet.json update-phone.json)
+          if gh release view galleryv-49 >/dev/null 2>&1; then
+            gh release upload galleryv-49 "${assets[@]}" --clobber
+            for legacy in GalleryV.apk update.json; do
+              if gh release view galleryv-49 --json assets --jq '.assets[].name' | grep -Fxq "$legacy"; then
+                gh release delete-asset galleryv-49 "$legacy" --yes
+              fi
+            done
+          else
+            gh release create galleryv-49 "${assets[@]}" --title 'GalleryV V1.0.10' --notes 'Signed dual edition' --target "$GITHUB_SHA" --latest
+          fi
       - if: always()
         run: rm -f "$RUNNER_TEMP/GalleryV.jks"
