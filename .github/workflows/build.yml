@@ -1,9 +1,9 @@
-name: Build GalleryV V1.0.5
+name: Build GalleryV V1.0.6
 on:
   workflow_dispatch:
     inputs:
       publish_update:
-        description: Publish V1.0.5 to latest (only after device tests)
+        description: Publish V1.0.6 to latest (only after device tests)
         type: boolean
         default: false
 permissions:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q GalleryV_V1.0.5_Source.zip -d source
+      - run: unzip -q GalleryV_V1.0.6_Source.zip -d source
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -44,14 +44,16 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          gradle :app:assembleDebug --stacktrace "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/GalleryV.jks" "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD" "-Pandroid.injected.signing.key.alias=$KEY_ALIAS" "-Pandroid.injected.signing.key.password=$KEY_PASSWORD"
+          gradle :app:assembleRelease --stacktrace "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/GalleryV.jks" "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD" "-Pandroid.injected.signing.key.alias=$KEY_ALIAS" "-Pandroid.injected.signing.key.password=$KEY_PASSWORD"
       - name: Verify and prepare release
         run: |
-          APK=source/app/build/outputs/apk/debug/app-debug.apk
+          APK=source/app/build/outputs/apk/release/app-release.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" > signature.txt
           cat signature.txt
           test "$(awk '/Signer #1 certificate SHA-1 digest:/{print $NF}' signature.txt)" = 776c296bf2c0182e1d02d3be15c24c0616f04d9a
           cp "$APK" GalleryV.apk
+          du -h GalleryV.apk
+          test -s source/app/build/outputs/mapping/release/mapping.txt
           python - <<'PY'
           import hashlib,json,re
           s=open('source/app/build.gradle.kts').read()
@@ -61,14 +63,18 @@ jobs:
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: GalleryV-V1.0.5-APK
-          path: source/app/build/outputs/apk/debug/app-debug.apk
+          name: GalleryV-V1.0.6-APK
+          path: |
+            GalleryV.apk
+            update.json
+            signature.txt
+            source/app/build/outputs/mapping/release/mapping.txt
       - name: Publish release
         if: ${{ inputs.publish_update }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="galleryv-$(python -c 'import json;print(json.load(open("update.json"))["versionCode"])')"
-          gh release create "$TAG" GalleryV.apk update.json --title "$TAG" --notes 'Signed GalleryV V1.0.5' --target "$GITHUB_SHA" --latest
+          gh release create "$TAG" GalleryV.apk update.json --title "$TAG" --notes 'Signed GalleryV V1.0.6' --target "$GITHUB_SHA" --latest
       - if: always()
         run: rm -f "$RUNNER_TEMP/GalleryV.jks"
