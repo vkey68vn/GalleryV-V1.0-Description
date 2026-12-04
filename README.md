@@ -109,16 +109,6 @@ For high-refresh-rate displays, select the desired refresh rate in system settin
 2. Allow installation from the source application if Android prompts you.
 3. Install and open GalleryV (Ảnh in Vietnamese), then allow access to photos and videos.
 
-## Advanced ADB permissions (optional)
-
-To reduce Android system confirmation popups when deleting photos or videos, moving media to Recently Deleted, or restoring media from the trash, connect your device with USB or wireless debugging enabled. Open Command Prompt in the [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) directory and run:
-
-```cmd
-adb shell appops set com.galleryxios.photos WRITE_MEDIA_IMAGES allow
-adb shell appops set com.galleryxios.photos WRITE_MEDIA_VIDEO allow
-```
-
-These optional AppOps overrides are ROM-dependent and may not suppress MediaStore confirmation dialogs on every Android version. If Android still displays a confirmation, approve it on screen. GalleryV V1.0.5 does not declare `MANAGE_MEDIA`; silent deletion and trash operations are not guaranteed. No root is required.
 
 ## Software updates
 
