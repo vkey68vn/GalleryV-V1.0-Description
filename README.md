@@ -6,6 +6,36 @@ An independent, ad-free Android photo gallery and video player inspired by iPadO
 
 [Download latest release](https://github.com/vkey68vn/GalleryV-V1.8-Description/releases/latest)
 
+## Screenshots
+
+Actual GalleryV screenshots in portrait and landscape orientations (Vietnamese interface).
+
+### Landscape library
+
+<img src="screenshots/library-landscape.png" width="100%" alt="Landscape photo library and sidebar">
+
+### Portrait library and collections
+
+<p align="center">
+  <img src="screenshots/library-portrait.png" width="48%" alt="Portrait photo library">
+  <img src="screenshots/sidebar-portrait.png" width="48%" alt="Portrait sidebar and People category">
+</p>
+
+### Video player
+
+<img src="screenshots/video-landscape.png" width="100%" alt="Landscape video player">
+
+<p align="center">
+  <img src="screenshots/video-portrait.png" width="48%" alt="Portrait video player">
+</p>
+
+### Cloud backup and PhotoDrop
+
+<p align="center">
+  <img src="screenshots/cloud-backup.png" width="48%" alt="Google Drive backup settings">
+  <img src="screenshots/photodrop.png" width="48%" alt="PhotoDrop wireless transfer">
+</p>
+
 ## Highlights
 
 - **100% ad-free — no advertisements.**
